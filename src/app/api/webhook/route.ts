@@ -195,7 +195,7 @@ async function sendConfirmation(
   if (!to) {
     mailError = "メールアドレスが空のため予約完了メールを送信していません";
   } else {
-    const { subject, text } = buildConfirmationMail(rows);
+    const { subject, text } = buildConfirmationMail(rows, { stripeSessionId: sessionId });
     const result = await sendMail({
       to: [to],
       subject,

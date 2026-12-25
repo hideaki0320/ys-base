@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, FileText } from "lucide-react";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
   title: "予約完了",
 };
 
-export default function ReservationCompletePage() {
+export default async function ReservationCompletePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string }>;
+}) {
+  const { session_id } = await searchParams;
+
   return (
     <div className="pt-20 min-h-screen bg-gray-50">
       <div className="max-w-2xl mx-auto px-4 py-16 text-center">
@@ -27,6 +33,25 @@ export default function ReservationCompletePage() {
             <br />
             当日のご来場をお待ちしております。
           </p>
+
+          {session_id && (
+            <div className="bg-gray-50 border border-gray-200 rounded-sm p-4 mb-8 text-left">
+              <div className="flex items-center gap-2 mb-2">
+                <FileText size={16} className="text-primary" />
+                <span className="text-sm font-bold text-gray-700">領収書</span>
+              </div>
+              <p className="text-xs text-gray-500 mb-3">
+                インボイス対応の領収書（適格簡易請求書）をご確認いただけます。
+              </p>
+              <Link
+                href={`/receipt/${session_id}`}
+                className="inline-block text-sm text-primary font-bold hover:underline"
+              >
+                領収書を表示する
+              </Link>
+            </div>
+          )}
+
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               href="/"

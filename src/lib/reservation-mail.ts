@@ -4,6 +4,7 @@
  */
 import { formatPrice, formatTimeSlot } from "@/lib/pricing";
 import { CANCEL_POLICY, CONTACT_PHONE, EXIT_NOTICE, RAIN_CANCEL_NOTICE } from "@/lib/booking-notice";
+import { SITE_URL } from "@/lib/site";
 
 export const CANCEL_POLICY_LINES = [
   ...CANCEL_POLICY.map((p) => `・${p.period}：${p.fee}`),
@@ -49,11 +50,25 @@ function paidAmount(rows: MailReservationRow[]): number {
 }
 
 /** 予約完了（支払い確定）メール */
-export function buildConfirmationMail(rows: MailReservationRow[]): { subject: string; text: string } {
+export function buildConfirmationMail(
+  rows: MailReservationRow[],
+  options?: { stripeSessionId?: string }
+): { subject: string; text: string } {
   const first = rows[0];
   const date = formatDateLongJP(first.reservation_date);
   const subtotal = rows.reduce((s, r) => s + r.total_price, 0);
   const discount = rows.reduce((s, r) => s + (r.discount_amount || 0), 0);
+  const paid = paidAmount(rows);
+
+  const receiptLines =
+    options?.stripeSessionId && paid > 0
+      ? [
+          "",
+          "■ 領収書",
+          `以下のURLからインボイス対応の領収書（適格簡易請求書）をご確認いただけます。`,
+          `${SITE_URL}/receipt/${options.stripeSessionId}`,
+        ]
+      : [];
 
   const lines = [
     `${first.customer_name} 様`,
@@ -67,7 +82,8 @@ export function buildConfirmationMail(rows: MailReservationRow[]): { subject: st
     "時間:",
     ...slotLines(rows),
     `利用料金: ${formatPrice(subtotal)}（税込）`,
-    ...(discount > 0 ? [`割引: -${formatPrice(discount)}`, `お支払い金額: ${formatPrice(paidAmount(rows))}（税込）`] : []),
+    ...(discount > 0 ? [`割引: -${formatPrice(discount)}`, `お支払い金額: ${formatPrice(paid)}（税込）`] : []),
+    ...receiptLines,
     "",
     "■ ご利用にあたってのお願い",
     EXIT_NOTICE,
