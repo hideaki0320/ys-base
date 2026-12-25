@@ -19,12 +19,18 @@ function formatDateJP(dateStr: string): string {
   }).format(new Date(`${dateStr}T00:00:00+09:00`));
 }
 
+const SESSION_ID_RE = /^cs_(live|test)_[A-Za-z0-9]+$/;
+
 export default async function ReceiptPage({
   params,
 }: {
   params: Promise<{ sessionId: string }>;
 }) {
   const { sessionId } = await params;
+
+  if (!SESSION_ID_RE.test(sessionId)) {
+    notFound();
+  }
 
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -68,7 +74,7 @@ export default async function ReceiptPage({
     year: "numeric",
     month: "long",
     day: "numeric",
-  }).format(new Date());
+  }).format(new Date(first.created_at ?? new Date()));
 
   return (
     <div className="pt-20 min-h-screen bg-gray-50 print:pt-0 print:bg-white print:min-h-0">

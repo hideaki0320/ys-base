@@ -49,6 +49,9 @@ export default async function ReservationCompletePage({
               >
                 領収書を表示する
               </Link>
+              <p className="text-xs text-gray-400 mt-2">
+                表示されない場合は、少し時間をおくか、確認メールのリンクからご確認ください。
+              </p>
             </div>
           )}
 

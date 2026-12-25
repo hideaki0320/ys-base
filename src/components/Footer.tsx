@@ -13,7 +13,7 @@ const menuLinks = [
 
 export function Footer() {
   return (
-    <footer className="bg-primary-dark text-white">
+    <footer className="bg-primary-dark text-white print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* CTA Band */}
         <div className="py-12 sm:py-16 border-b border-white/10 text-center">
